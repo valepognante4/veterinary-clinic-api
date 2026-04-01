@@ -1,4 +1,11 @@
+# Dockerfile
+FROM maven:3.9.2-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src ./src
+RUN mvn clean package -DskipTests
+
 FROM eclipse-temurin:17-jdk
-ARG JAR_FILE=target/clinica_veterinaria-0.0.1-SNAPSHOT.jar
-COPY ${JAR_FILE} app_veterinaria.jar
-ENTRYPOINT ["java","-jar","/app_veterinaria.jar"]
+WORKDIR /app
+COPY --from=build /app/target/clinica_veterinaria-0.0.1-SNAPSHOT.jar app_veterinaria.jar
+ENTRYPOINT ["java","-jar","app_veterinaria.jar"]
